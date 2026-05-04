@@ -13,8 +13,8 @@ const ROOT_DIR = __dirname;
 
 const PORT = Number(process.env.PORT || 3000);
 const PUBLIC_BASE_URL = String(process.env.PUBLIC_BASE_URL || `http://localhost:${PORT}`).replace(/\/+$/, '');
-const SUPABASE_URL = process.env.SUPABASE_URL ;
-const SUPABASE_PUBLISHABLE_KEY = process.env.SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_1yzXdjcBKIK0Wh3hM0G8AA_xEmPSizK';
+const SUPABASE_URL = process.env.SUPABASE_URL || '';
+const SUPABASE_PUBLISHABLE_KEY = process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY || '';
 const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
 const CORS_ALLOWED_ORIGINS = String(process.env.CORS_ALLOWED_ORIGINS || '')
   .split(',')
@@ -2659,6 +2659,8 @@ app.get('/api/health', (_req, res) => {
 app.get('/api/config', (_req, res) => {
   toJsonResponse(res, 200, {
     ok: true,
+    supabaseUrl: SUPABASE_URL,
+    supabasePublishableKey: SUPABASE_PUBLISHABLE_KEY,
     paymentProvider: 'daraja',
     commerceConfigured: hasSupabaseCommerceAccess(),
     commerceAdminConfigured: hasSupabaseAdmin(),
