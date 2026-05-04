@@ -1,7 +1,25 @@
-const SUPABASE_URL = 'https://iagpnwfqsuxbimooqrtr.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_1yzXdjcBKIK0Wh3hM0G8AA_xEmPSizK';
 const LEGACY_ALIAS_DOMAIN = 'jengosupplies.local';
 const API_BASE_STORAGE_KEY = 'jengo_api_base_url';
+
+function readPublicRuntimeConfig() {
+  const request = new XMLHttpRequest();
+  request.open('GET', '/api/config', false);
+  request.send(null);
+
+  if (request.status < 200 || request.status >= 300) {
+    throw new Error('Unable to load public runtime configuration.');
+  }
+
+  return JSON.parse(request.responseText);
+}
+
+const runtimeConfig = readPublicRuntimeConfig();
+const SUPABASE_URL = runtimeConfig.supabaseUrl;
+const SUPABASE_KEY = runtimeConfig.supabasePublishableKey;
+
+if (!SUPABASE_URL || !SUPABASE_KEY) {
+  throw new Error('Supabase public configuration is missing.');
+}
 
 const supabaseClient = window.supabaseClient || window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
   auth: {
